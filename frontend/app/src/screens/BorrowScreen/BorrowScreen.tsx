@@ -11,6 +11,8 @@ import { InterestRateField } from "@/src/comps/InterestRateField/InterestRateFie
 import { LinkTextButton } from "@/src/comps/LinkTextButton/LinkTextButton";
 import { RedemptionInfo } from "@/src/comps/RedemptionInfo/RedemptionInfo";
 import { Screen } from "@/src/comps/Screen/Screen";
+import { useStoredState } from "@/src/services/StoredState";
+import { FirstTimeOnboardingModal } from "./FirstTimeOnboardingModal";
 import { WarningBox } from "@/src/comps/WarningBox/WarningBox";
 import { DEBT_SUGGESTIONS, ETH_MAX_RESERVE, MAX_COLLATERAL_DEPOSITS, MIN_DEBT } from "@/src/constants";
 import content from "@/src/content";
@@ -90,6 +92,16 @@ export function BorrowScreen() {
   const [interestRateMode, setInterestRateMode] = useState<DelegateMode>("manual");
   const [interestRateDelegate, setInterestRateDelegate] = useState<Address | null>(null);
   const [agreeToLiquidationRisk, setAgreeToLiquidationRisk] = useState(false);
+
+  // First-time user onboarding modal
+  const { onboardingDismissed, setState: setStoredState } = useStoredState();
+  const [onboardingClosed, setOnboardingClosed] = useState(false);
+  const showOnboarding = !onboardingDismissed && !onboardingClosed;
+
+  const handleOnboardingClose = () => {
+    setOnboardingClosed(true);
+    setStoredState({ onboardingDismissed: true });
+  };
 
   const agreeCheckboxId = useId();
 
@@ -224,19 +236,24 @@ export function BorrowScreen() {
     && !insufficientColl;
 
   return (
-    <Screen
-      heading={{
-        title: (
-          <div
-            className={css({
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              flexFlow: "wrap",
-              gap: "0 8px",
-            })}
-          >
-            {content.borrowScreen.headline(
+    <>
+      <FirstTimeOnboardingModal
+        visible={showOnboarding}
+        onClose={handleOnboardingClose}
+      />
+      <Screen
+        heading={{
+          title: (
+            <div
+              className={css({
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexFlow: "wrap",
+                gap: "0 8px",
+              })}
+            >
+              {content.borrowScreen.headline(
               <div
                 className={css({
                   display: "flex",
@@ -603,5 +620,6 @@ export function BorrowScreen() {
           : undefined}
       />
     </Screen>
+    </>
   );
 }
